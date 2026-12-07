@@ -13,8 +13,8 @@ There are no tests. To check a change, open the page and click through the inter
 
 ## Main interactions
 
-- **Plug in Bean.** In the "Plug it in" section, the button animates Bean into the phone mockup's port and enables the sound controls. The volume slider is on the phone screen. Speech boost is a switch.
-- **Sample mode.** Once Bean is plugged in, this switches the page to dark. The phone shows a player, and pressing play starts a synthesized loop, a canvas light show (a room, a floor grid and a disco ball) and chat bubbles around the phone.
+- **Plug in Bean.** In the "Plug it in" section, the first try fails: Bean bumps the phone's port and drops back, and a short note says it needs a USB-C adapter. "Add adapter" (a button next to the note, and a text link under Bean) attaches one to Bean's plug, and then "Plug in Bean" animates it into the port and enables the sound controls. The volume slider is on the phone screen. Speech boost is a switch. Dropping a file attaches the adapter automatically.
+- **Sample mode.** Once Bean is plugged in, this switches the page to dark. The phone shows a player, and pressing play starts a synthesized loop, a canvas light show (a room, a floor grid and a disco ball) and chat bubbles around the phone. Once music is playing, a "Bean color" slider fades in under the phone. It has three stops (White, Black and Sage), starts on the finish picked in Finishes, and recolors only the plugged-in Bean, and the color resets when sample mode ends.
 - **Drop a song or video.** Drag an audio or video file anywhere on the page, or use the "choose a file" link above the phone. Bean plugs itself in, sample mode turns on, and the file plays on the phone. A video fills the phone screen with the controls over it.
 - **Finishes.** The Black, White and Sage swatches recolor every Bean on the page.
 - **Add to bag.** The button follows the chosen finish and costs $21.99. It opens a checkout drawer with a line per color, quantity controls and totals. "Check out" only shows a confirmation; it never asks for an address or payment details.

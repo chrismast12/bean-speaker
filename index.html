@@ -606,6 +606,114 @@
     transition: transform .75s var(--ease);
   }
   .stage.is-connected .stage__bean { transform: translate(-50%, 0); }
+
+  /* Without an adapter, Bean rises, bumps the port and drops back */
+  .stage.is-bumping .stage__bean { animation: bump 1.1s var(--ease); }
+  @keyframes bump {
+    0%   { transform: translate(-50%, 64px); }
+    42%  { transform: translate(-50%, 8px); }
+    50%  { transform: translate(calc(-50% - 3px), 11px); }
+    58%  { transform: translate(calc(-50% + 3px), 9px); }
+    66%  { transform: translate(-50%, 12px); }
+    100% { transform: translate(-50%, 64px); }
+  }
+
+  /* USB-C adapter: tip on top, Bean's plug sits in its socket.
+     It adds height above the plug, so its tip lands where the plug tip used to. */
+  .bean__adapter { display: none; }
+  .stage.has-adapter .bean__adapter {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 2.1em;
+    height: 1.9em;
+    animation: adapter-in .5s var(--ease);
+  }
+  .stage.has-adapter .stage__bean .bean__plug { margin-top: -.5em; }
+  .bean__adapter::before { /* USB-C tip */
+    content: "";
+    position: absolute;
+    top: 0; left: 50%;
+    width: 1.2em; height: .8em;
+    transform: translateX(-50%);
+    border-radius: .25em .25em .1em .1em;
+    background: linear-gradient(90deg, #a7abb0, #e2e4e7 45%, #b3b7bc);
+  }
+  .bean__adapter::after { /* housing */
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: .75em; bottom: 0;
+    border-radius: .3em;
+    background: linear-gradient(90deg, #3a3a3e, #5b5b60 45%, #343437);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  }
+  @keyframes adapter-in {
+    from { opacity: 0; transform: translateY(-10px); }
+  }
+
+  /* Recolor the plugged-in Bean while music plays */
+  .tint {
+    width: 220px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    animation: tint-in .9s var(--ease) both;
+  }
+  .tint[hidden] { display: none; }
+  @keyframes tint-in { from { opacity: 0; transform: translateY(10px); } }
+  .tint__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .tint__head label { font-weight: 500; }
+  .tint__head output { color: var(--muted); }
+  .tint input[type="range"] { margin-top: 8px; }
+  .tint {
+    --stops: linear-gradient(90deg, #f7f7f4 0 33.33%, #232325 33.33% 66.67%, #b9c6b2 66.67%);
+  }
+  .tint input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--stops);
+    box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .35);
+  }
+  .tint input[type="range"]::-webkit-slider-thumb { margin-top: -7px; background: var(--tint, #fff); border: 2px solid #fff; }
+  .tint input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--stops); }
+  .tint input[type="range"]::-moz-range-thumb { background: var(--tint, #fff); border: 2px solid #fff; }
+  .tint__ticks { display: flex; justify-content: space-between; margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+  .adapter-link {
+    margin: -6px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    animation: tint-in .5s var(--ease) both;
+  }
+  .adapter-link[hidden] { display: none; }
+
+  .fit-msg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin: 16px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .fit-msg[hidden] { display: none; }
+  .fit-msg__text::before {
+    content: "";
+    display: inline-block;
+    width: 7px; height: 7px;
+    margin: 0 9px 1px 0;
+    border-radius: 50%;
+    background: #d07a5a;
+  }
+  .fit-msg.is-ok .fit-msg__text::before { background: var(--ok); }
+  .fit-msg .btn { padding: 8px 16px; font-size: 14px; }
   .stage.is-live .bean__led {
     background-color: #9fe0a8;
     box-shadow: 0 0 .5em rgba(120, 210, 135, .9);
@@ -1183,9 +1291,19 @@
         </div>
 
         <div class="bean stage__bean" aria-hidden="true">
+          <span class="bean__adapter"></span>
           <span class="bean__plug"></span>
           <span class="bean__body"><span class="bean__grille"></span><span class="bean__led"></span></span>
         </div>
+      </div>
+      <button type="button" class="adapter-link" id="adapter-link" hidden>Add adapter</button>
+      <div class="tint" id="tint" hidden>
+        <div class="tint__head">
+          <label for="tint-range">Bean color</label>
+          <output id="tint-name" for="tint-range">Sage</output>
+        </div>
+        <input type="range" id="tint-range" min="0" max="2" step="1" value="2" aria-valuetext="Sage">
+        <div class="tint__ticks" aria-hidden="true"><span>White</span><span>Black</span><span>Sage</span></div>
       </div>
       </div>
 
@@ -1201,6 +1319,10 @@
             <span class="conn__dot" aria-hidden="true"></span>
             <span id="conn-text">Not connected</span>
           </p>
+        </div>
+        <div class="fit-msg" id="fit-msg" hidden>
+          <span class="fit-msg__text" id="fit-text" role="status"></span>
+          <button type="button" class="btn btn--quiet" id="adapter-btn">Add adapter</button>
         </div>
 
         <fieldset class="controls" id="controls" disabled>
@@ -1376,9 +1498,49 @@
       : "Bean is connected. Try sample mode, or adjust to taste.";
   }
 
+  /* Bean's plug doesn't fit until it gets a USB-C adapter */
+  var hasAdapter = false;
+  var fitMsg = document.getElementById("fit-msg");
+  var fitText = document.getElementById("fit-text");
+  var adapterBtn = document.getElementById("adapter-btn");
+  var adapterLink = document.getElementById("adapter-link");
+  var BUMP_MS = 1100; // matches the bump animation
+
+  function tryPlug() {
+    busy = true;
+    stage.classList.add("is-bumping");
+    window.setTimeout(function () {
+      stage.classList.remove("is-bumping");
+      busy = false;
+      fitMsg.classList.remove("is-ok");
+      fitText.textContent = "Hmm, Bean doesn’t fit your phone’s port. It needs a USB-C adapter.";
+      adapterBtn.hidden = false;
+      adapterLink.hidden = false;
+      fitMsg.hidden = false;
+    }, reduceMotion.matches ? 0 : BUMP_MS);
+  }
+
+  function attachAdapter() {
+    hasAdapter = true;
+    stage.classList.add("has-adapter");
+    adapterBtn.hidden = true;
+    adapterLink.hidden = true;
+  }
+
+  function onAddAdapter() {
+    attachAdapter();
+    fitMsg.classList.add("is-ok");
+    fitText.textContent = "Adapter on. Try plugging Bean in again.";
+    plugBtn.focus();
+  }
+  adapterBtn.addEventListener("click", onAddAdapter);
+  adapterLink.addEventListener("click", onAddAdapter);
+
   plugBtn.addEventListener("click", function () {
     if (busy) return;
-    if (connected) unplug(); else plugIn();
+    if (connected) unplug();
+    else if (!hasAdapter) tryPlug();
+    else { fitMsg.hidden = true; plugIn(); }
   });
 
   /* Volume */
@@ -1465,39 +1627,31 @@
     return a.left < b.right + 8 && a.right + 8 > b.left && a.top < b.bottom + 8 && a.bottom + 8 > b.top;
   }
 
-  // Pick a random spot hugging the phone (in page coordinates) that doesn't cover another bubble.
+  // Pick a random spot to the left of the phone, in its upper part, that doesn't cover another bubble.
+  var ZONE_TOP = -.06, ZONE_BOTTOM = .62; // fractions of the phone's height
   function placeBubble(p) {
     var ph = phoneEl.getBoundingClientRect();
     var sx = window.scrollX, sy = window.scrollY;
     var bw = p.offsetWidth, bh = p.offsetHeight;
-    var vw = document.documentElement.clientWidth;
     var taken = [];
     party.querySelectorAll(".party__bubble:not(.is-gone)").forEach(function (o) {
       if (o !== p) taken.push({ left: o.offsetLeft, top: o.offsetTop, right: o.offsetLeft + o.offsetWidth, bottom: o.offsetTop + o.offsetHeight });
     });
 
+    var yMin = ph.top + ph.height * ZONE_TOP;
+    var yMax = Math.max(yMin, ph.top + ph.height * ZONE_BOTTOM - bh);
     var best = null;
-    for (var tries = 0; tries < 14; tries++) {
-      var side = Math.floor(Math.random() * 4); // 0 left, 1 right, 2 above, 3 below
-      var gap = 10 + Math.random() * 50;
-      var x, y;
-      if (side < 2) {
-        x = side === 0 ? ph.left - bw - gap : ph.right + gap;
-        y = ph.top + Math.random() * (ph.height - bh);
-      } else {
-        x = ph.left + ph.width / 2 - bw / 2 + (Math.random() - .5) * (ph.width + bw * .6);
-        y = side === 2 ? ph.top - bh - gap * .6 : ph.bottom + 40 + gap * .6;
-      }
-      x = Math.max(8, Math.min(vw - bw - 8, x));
-      var rect = { left: x + sx, top: y + sy, right: x + sx + bw, bottom: y + sy + bh, side: side };
-      var clear = taken.every(function (o) { return !overlaps(rect, o); });
+    for (var tries = 0; tries < 20; tries++) {
+      var gap = 14 + Math.random() * 70;          // how far left of the phone
+      var x = Math.max(8, ph.left - bw - gap);
+      var y = yMin + Math.random() * (yMax - yMin);
+      var rect = { left: x + sx, top: y + sy, right: x + sx + bw, bottom: y + sy + bh };
       best = rect;
-      if (clear) break;
+      if (taken.every(function (o) { return !overlaps(rect, o); })) break;
     }
     p.style.left = best.left + "px";
     p.style.top = best.top + "px";
-    var onRight = best.side === 1 || (best.side > 1 && best.left + bw / 2 > ph.left + ph.width / 2 + sx);
-    p.classList.add(onRight ? "party__bubble--r" : "party__bubble--l");
+    p.classList.add("party__bubble--r"); // tail points toward the phone
   }
 
   function showLine() {
@@ -1644,6 +1798,7 @@
       Promise.all([fileTrack.audio.play(), ctx.resume()]).then(function () {
         if (ctx.state !== "running") throw new Error("blocked");
         if (noteChanged) resetNote();
+        revealTint();
       }).catch(function () {
         if (playing) pause();
         setNote("Ready. Press play on the phone to listen.");
@@ -1653,6 +1808,7 @@
     nextTime = ctx.currentTime + .06;
     scheduler();
     schedTimer = window.setInterval(scheduler, 25);
+    revealTint();
   }
   function stopAudio() {
     window.clearInterval(schedTimer);
@@ -1944,9 +2100,44 @@
       if (fileTrack) fileTrack.audio.currentTime = 0;
       renderProgress();
       clearParty();
+      hideTint();
     }
     syncControls();
   }
+
+  /* ---------- Bean color slider (appears once music plays) ---------- */
+  var tint = document.getElementById("tint");
+  var tintRange = document.getElementById("tint-range");
+  var tintName = document.getElementById("tint-name");
+  var stageBean = document.querySelector(".stage__bean");
+  var TINTS = [
+    { key: "white", name: "White", body: "#f7f7f4", edge: "rgba(0, 0, 0, .12)", grille: "rgba(0, 0, 0, .17)" },
+    { key: "black", name: "Black", body: "#232325", edge: "rgba(255, 255, 255, .07)", grille: "rgba(255, 255, 255, .17)" },
+    { key: "sage",  name: "Sage",  body: "#b9c6b2", edge: "rgba(0, 0, 0, .07)", grille: "rgba(30, 42, 28, .24)" }
+  ];
+
+  function applyTint() {
+    var t = TINTS[Number(tintRange.value)];
+    stageBean.style.setProperty("--bean-body", t.body);
+    stageBean.style.setProperty("--bean-edge", t.edge);
+    stageBean.style.setProperty("--bean-grille", t.grille);
+    tint.style.setProperty("--tint", t.body);
+    tintName.textContent = t.name;
+    tintRange.setAttribute("aria-valuetext", t.name);
+  }
+  function revealTint() {
+    if (!tint.hidden) return;
+    // Start on whichever finish is picked in the Finishes section
+    var current = html.getAttribute("data-finish");
+    TINTS.forEach(function (t, i) { if (t.key === current) tintRange.value = i; });
+    tint.hidden = false;
+    applyTint();
+  }
+  function hideTint() {
+    tint.hidden = true;
+    ["--bean-body", "--bean-edge", "--bean-grille"].forEach(function (p) { stageBean.style.removeProperty(p); });
+  }
+  tintRange.addEventListener("input", applyTint);
 
   /* ---------- Drop in your own audio ---------- */
   var dropNote = document.getElementById("drop-note");
@@ -2039,7 +2230,7 @@
       play();
     }
     if (connected) go();
-    else if (!busy) plugIn(go);
+    else if (!busy) { attachAdapter(); fitMsg.hidden = true; plugIn(go); }
   }
 
   function onPick() { loadFile(fileInput.files[0]); fileInput.value = ""; }

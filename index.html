@@ -417,6 +417,77 @@
     .plug-grid { grid-template-columns: 1fr 1.05fr; gap: 64px; }
   }
 
+  /* Drop-a-file note above the phone */
+  .stage-col { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .drop-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 300px;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px dashed var(--track);
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--muted);
+    transition: color .3s ease, border-color .3s ease;
+  }
+  .drop-note__icon { flex: none; width: 18px; height: 18px; color: var(--ink); }
+  .drop-note label { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .drop-note input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .drop-note.is-error { color: #b3401f; border-color: currentColor; }
+  .sample-mode .drop-note.is-error { color: #ff9b7a; }
+
+  /* Dropped video fills the phone screen, controls float over it */
+  .phone__video {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: #000;
+    cursor: pointer;
+  }
+  .phone__video[hidden], html:not(.sample-mode) .phone__video { display: none; }
+  .phone__video video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .phone__video::after { /* keeps the controls readable */
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 18%, transparent 52%, rgba(0, 0, 0, .8));
+  }
+  .phone__screen > .np, .phone__screen > .player, .phone__screen > .screen-bottom { position: relative; z-index: 1; }
+  .phone__island { z-index: 2; }
+  .sample-mode .phone__screen.has-video .player__art { display: none; }
+  .sample-mode .phone__screen.has-video .player { margin-top: auto; }
+  .sample-mode .phone__screen.has-video .screen-bottom { margin-top: 10px; }
+  .sample-mode .phone__screen.has-video .np__title { text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+
+  /* Full-screen target while a file is dragged over the page */
+  .drop-zone {
+    position: fixed;
+    inset: 12px;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    border: 2px dashed #fff;
+    border-radius: 24px;
+    background: rgba(18, 18, 20, .72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 500;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  .drop-zone span { display: block; margin-top: 6px; font-size: 16px; font-weight: 400; opacity: .75; }
+  .is-dragging .drop-zone { opacity: 1; }
+
   .stage {
     position: relative;
     width: 220px;
@@ -883,6 +954,7 @@
 
 <canvas class="viz" id="viz" aria-hidden="true"></canvas>
 <div class="party" id="party" aria-live="polite"></div>
+<div class="drop-zone" aria-hidden="true"><div>Drop to play through Bean<span>Songs: MP3, WAV, M4A, FLAC · Videos: MP4, WEBM, MOV</span></div></div>
 
 <header class="site-nav">
   <div class="wrap nav__inner">
@@ -968,10 +1040,16 @@
   <!-- Plug it in -->
   <section class="section" id="plug" aria-labelledby="plug-title">
     <div class="wrap plug-grid">
+      <div class="stage-col">
+      <p class="drop-note" id="drop-note" aria-live="polite">
+        <svg class="drop-note__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <span id="drop-note-text">Drag a song or video onto the page to play it through Bean, or <input type="file" id="file-input" class="sr-only" accept="audio/*,video/*"><label for="file-input">choose a file</label>.</span>
+      </p>
       <div class="stage" id="stage">
         <div class="phone">
           <div class="phone__screen">
             <span class="phone__island" aria-hidden="true"></span>
+            <div class="phone__video" id="phone-video" hidden></div>
             <div class="np" aria-hidden="true">
               <div class="np__art"></div>
               <p class="np__title">Slow Sunday</p>
@@ -979,10 +1057,10 @@
             </div>
             <div class="player" id="player" role="group" aria-label="Sample player" hidden>
               <div class="player__art" aria-hidden="true"></div>
-              <p class="np__title">Loud Jamz</p>
-              <p class="np__artist">The Beanstalks</p>
+              <p class="np__title" id="track-title">Loud Jamz</p>
+              <p class="np__artist" id="track-artist">The Beanstalks</p>
               <div class="player__bar" aria-hidden="true"><span id="player-progress"></span></div>
-              <div class="player__time" aria-hidden="true"><span id="player-time">0:00</span><span>3:14</span></div>
+              <div class="player__time" aria-hidden="true"><span id="player-time">0:00</span><span id="player-dur">3:14</span></div>
               <button type="button" class="player__btn" id="play-btn" aria-label="Play Loud Jamz"></button>
             </div>
             <div class="screen-bottom">
@@ -1004,6 +1082,7 @@
           <span class="bean__plug"></span>
           <span class="bean__body"><span class="bean__grille"></span><span class="bean__led"></span></span>
         </div>
+      </div>
       </div>
 
       <div class="panel">
@@ -1140,7 +1219,7 @@
     connText.textContent = text;
   }
 
-  function plugIn() {
+  function plugIn(done) {
     busy = true;
     stage.classList.add("is-connected");
     setConn("busy", "Connecting…");
@@ -1154,6 +1233,7 @@
       syncControls();
       plugBtn.textContent = "Unplug Bean";
       plugBtn.classList.add("btn--quiet");
+      if (done) done();
     }, reduceMotion.matches ? 0 : PLUG_MS);
   }
 
@@ -1229,7 +1309,10 @@
   var playing = false;
   var pos = 0;
   var tickTimer = null;
-  var DURATION = 194; // 3:14
+  var DURATION = 194; // 3:14, the built-in loop
+  var trackDur = DURATION;
+  var trackName = "Loud Jamz";
+  var fileTrack = null; // { audio, url, source } once someone drops a file
 
   function fmt(s) {
     var m = Math.floor(s / 60);
@@ -1237,7 +1320,7 @@
     return m + ":" + (r < 10 ? "0" : "") + r;
   }
   function renderProgress() {
-    progress.style.width = (pos / DURATION * 100) + "%";
+    progress.style.width = (trackDur ? pos / trackDur * 100 : 0) + "%";
     timeLabel.textContent = fmt(pos);
   }
 
@@ -1337,6 +1420,7 @@
   var BPM = 104;
   var STEP = 60 / BPM / 4;   // 16th note
   var MAX_GAIN = 0.035;      // ceiling at 100% volume: very, very low
+  var FILE_GAIN = 0.9;       // dropped files play at a normal level
   var CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
   var BASS = [45, 41, 48, 43];
   var ctx = null, bus, lowShelf, presence, comp, analyser, master, noiseBuf;
@@ -1367,7 +1451,7 @@
 
   function applyVolume() {
     if (!ctx) return;
-    master.gain.setTargetAtTime(Number(volume.value) / 100 * MAX_GAIN, ctx.currentTime, .06);
+    master.gain.setTargetAtTime(Number(volume.value) / 100 * (fileTrack ? FILE_GAIN : MAX_GAIN), ctx.currentTime, .06);
   }
   function applyEffects() {
     if (!ctx) return;
@@ -1433,6 +1517,19 @@
   function startAudio() {
     if (!ctx && !initAudio()) return;
     ctx.resume();
+    if (fileTrack) {
+      connectFile();
+      applyVolume();
+      // Browsers may block sound that starts from a drop rather than a click.
+      Promise.all([fileTrack.audio.play(), ctx.resume()]).then(function () {
+        if (ctx.state !== "running") throw new Error("blocked");
+        if (noteChanged) resetNote();
+      }).catch(function () {
+        if (playing) pause();
+        setNote("Ready. Press play on the phone to listen.");
+      });
+      return;
+    }
     nextTime = ctx.currentTime + .06;
     scheduler();
     schedTimer = window.setInterval(scheduler, 25);
@@ -1440,6 +1537,7 @@
   function stopAudio() {
     window.clearInterval(schedTimer);
     schedTimer = null;
+    if (fileTrack) fileTrack.audio.pause();
     if (ctx) ctx.suspend();
   }
 
@@ -1682,11 +1780,16 @@
     playT0 = performance.now() / 1000;
     html.classList.add("is-playing");
     playBtn.classList.add("is-on");
-    playBtn.setAttribute("aria-label", "Pause Loud Jamz");
+    playBtn.setAttribute("aria-label", "Pause " + trackName);
     startAudio();
     startViz();
     tickTimer = window.setInterval(function () {
-      pos = (pos + .25) % DURATION;
+      if (fileTrack) {
+        pos = fileTrack.audio.currentTime;
+        if (isFinite(fileTrack.audio.duration)) trackDur = fileTrack.audio.duration;
+      } else {
+        pos = (pos + .25) % DURATION;
+      }
       renderProgress();
     }, 250);
     scheduleLine(lineIdx === 0 ? 1600 : 1200);
@@ -1695,7 +1798,7 @@
     playing = false;
     html.classList.remove("is-playing");
     playBtn.classList.remove("is-on");
-    playBtn.setAttribute("aria-label", "Play Loud Jamz");
+    playBtn.setAttribute("aria-label", "Play " + trackName);
     stopAudio();
     window.clearInterval(tickTimer);
     window.clearTimeout(lineTimer);
@@ -1718,11 +1821,138 @@
     if (!sampleOn) {
       if (playing) pause();
       pos = 0;
+      if (fileTrack) fileTrack.audio.currentTime = 0;
       renderProgress();
       clearParty();
     }
     syncControls();
   }
+
+  /* ---------- Drop in your own audio ---------- */
+  var dropNote = document.getElementById("drop-note");
+  var dropNoteText = document.getElementById("drop-note-text");
+  var dropNoteDefault = dropNoteText.innerHTML;
+  var fileInput = document.getElementById("file-input");
+  var trackTitle = document.getElementById("track-title");
+  var trackArtist = document.getElementById("track-artist");
+  var playerDur = document.getElementById("player-dur");
+  var AUDIO_EXT = /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|aiff?)$/i;
+  var VIDEO_EXT = /\.(mp4|m4v|mov|webm|ogv|mkv)$/i;
+  var phoneScreen = document.querySelector(".phone__screen");
+  var videoBox = document.getElementById("phone-video");
+  videoBox.addEventListener("click", function () { playBtn.click(); });
+
+  var noteChanged = false;
+  function setNote(text, isError) {
+    noteChanged = true;
+    dropNote.classList.toggle("is-error", !!isError);
+    dropNoteText.textContent = text;
+  }
+  function resetNote() {
+    noteChanged = false;
+    dropNote.classList.remove("is-error");
+    dropNoteText.innerHTML = dropNoteDefault;
+    fileInput = document.getElementById("file-input");
+    fileInput.addEventListener("change", onPick);
+  }
+
+  function connectFile() {
+    if (!fileTrack || fileTrack.source || !ctx) return;
+    fileTrack.source = ctx.createMediaElementSource(fileTrack.audio);
+    fileTrack.source.connect(lowShelf);
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    var isVideo = /^video\//.test(file.type) || (!file.type && VIDEO_EXT.test(file.name));
+    var isAudio = /^audio\//.test(file.type) || (!file.type && AUDIO_EXT.test(file.name));
+    if (!isVideo && !isAudio) {
+      setNote("“" + file.name + "” isn’t a song or video. Try an MP3 or MP4.", true);
+      window.setTimeout(resetNote, 4000);
+      return;
+    }
+    if (playing) pause();
+    if (fileTrack) {
+      fileTrack.audio.pause();
+      if (fileTrack.source) fileTrack.source.disconnect();
+      fileTrack.audio.removeAttribute("src");
+      fileTrack.audio.load();
+      URL.revokeObjectURL(fileTrack.url);
+    }
+    videoBox.textContent = "";
+    videoBox.hidden = !isVideo;
+    phoneScreen.classList.toggle("has-video", isVideo);
+
+    var url = URL.createObjectURL(file);
+    var audio = document.createElement(isVideo ? "video" : "audio");
+    audio.loop = true;
+    audio.preload = "auto";
+    if (isVideo) {
+      audio.playsInline = true;
+      audio.setAttribute("playsinline", "");
+      audio.setAttribute("aria-label", file.name);
+      videoBox.appendChild(audio);
+    }
+    audio.src = url;
+    fileTrack = { audio: audio, url: url, source: null };
+    audio.addEventListener("loadedmetadata", function () {
+      if (isFinite(audio.duration)) { trackDur = audio.duration; playerDur.textContent = fmt(trackDur); }
+    });
+    audio.addEventListener("error", function () {
+      setNote("Your browser can’t play “" + file.name + "”. Try " + (isVideo ? "an MP4 (H.264)." : "an MP3 or WAV."), true);
+    });
+
+    trackName = file.name.replace(/\.[^.]+$/, "");
+    trackTitle.textContent = trackName;
+    trackArtist.textContent = isVideo ? "Your video" : "Your song";
+    playerDur.textContent = "–:––";
+    trackDur = 0;
+    pos = 0;
+    renderProgress();
+    playBtn.setAttribute("aria-label", "Play " + trackName);
+    applyVolume();
+    resetNote();
+
+    stage.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
+    function go() {
+      if (!sampleOn) setSample(true);
+      play();
+    }
+    if (connected) go();
+    else if (!busy) plugIn(go);
+  }
+
+  function onPick() { loadFile(fileInput.files[0]); fileInput.value = ""; }
+  fileInput.addEventListener("change", onPick);
+
+  // Stop the browser from opening dropped files in a new tab, and show the drop target.
+  var dragDepth = 0;
+  function hasFiles(e) {
+    return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1;
+  }
+  window.addEventListener("dragenter", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    html.classList.add("is-dragging");
+  });
+  window.addEventListener("dragover", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  });
+  window.addEventListener("dragleave", function (e) {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) html.classList.remove("is-dragging");
+  });
+  window.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    html.classList.remove("is-dragging");
+    loadFile(e.dataTransfer.files[0]);
+  });
 
   /* 360° turn in the first tile */
   var spinEl = document.getElementById("spin");

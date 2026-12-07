@@ -795,6 +795,104 @@
   .swatch input:focus-visible + .swatch__dot { outline: 2px solid var(--ink); outline-offset: 8px; }
 
   .finish-status { margin: 22px 0 0; font-size: 15px; color: var(--muted); }
+  .add-btn { margin-top: 18px; font-size: 15px; padding: 11px 22px; }
+
+  /* ---------- Bag button in the nav ---------- */
+  .nav__bag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .nav__bag svg { width: 20px; height: 20px; }
+  .nav__count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+  }
+  .nav__count[hidden] { display: none; }
+
+  /* ---------- Checkout drawer (mock) ---------- */
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(420px, 100vw);
+    max-width: 100vw;
+    height: 100%;
+    max-height: 100%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: -20px 0 60px rgba(0, 0, 0, .18);
+  }
+  .drawer::backdrop { background: rgba(0, 0, 0, .35); }
+  .drawer[open] { display: flex; flex-direction: column; animation: drawer-in .35s var(--ease); }
+  .drawer[open]::backdrop { animation: fade-in .35s ease; }
+  @keyframes drawer-in { from { transform: translateX(100%); } }
+  @keyframes fade-in { from { opacity: 0; } }
+  .drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer__head h2 { font-size: 22px; letter-spacing: -0.01em; }
+  .drawer__close {
+    width: 36px; height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .drawer__body { flex: 1; overflow-y: auto; padding: 8px 24px; }
+  .drawer__empty { margin: 32px 0; color: var(--muted); text-align: center; }
+  .line { display: flex; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .line__thumb { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 12px; background: var(--soft); }
+  .line__thumb .bean { --bean-size: 6.4px; }
+  .line__info { flex: 1; min-width: 0; }
+  .line__name { margin: 0; font-weight: 500; }
+  .line__color { margin: 0; font-size: 14px; color: var(--muted); }
+  .line__row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; }
+  .qty button {
+    width: 30px; height: 30px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .qty span { min-width: 22px; font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
+  .line__price { font-variant-numeric: tabular-nums; }
+  .line__remove { margin-top: 6px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .drawer__foot { padding: 20px 24px 28px; border-top: 1px solid var(--line); }
+  .sum { display: flex; justify-content: space-between; margin: 0 0 6px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sum--total { margin: 12px 0 18px; font-size: 18px; font-weight: 500; color: var(--ink); }
+  .drawer__checkout { width: 100%; }
+  .drawer__note { margin: 12px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+  .drawer__done { margin: 40px 0; text-align: center; }
+  .drawer__done h3 { font-size: 24px; }
+  .drawer__done p { color: var(--muted); }
 
   /* ---------- Footer ---------- */
   footer {
@@ -939,6 +1037,11 @@
   .is-playing .viz { opacity: 1; }
   @keyframes hue { to { filter: hue-rotate(360deg); } }
 
+  /* Each bag thumbnail shows its own finish */
+  .line__thumb[data-finish="black"] { --bean-body: #232325; --bean-edge: rgba(255,255,255,.07); --bean-grille: rgba(255,255,255,.17); }
+  .line__thumb[data-finish="white"] { --bean-body: #f7f7f4; --bean-edge: rgba(0,0,0,.12); --bean-grille: rgba(0,0,0,.17); }
+  .line__thumb[data-finish="sage"]  { --bean-body: #b9c6b2; --bean-edge: rgba(0,0,0,.07); --bean-grille: rgba(30,42,28,.24); }
+
   /* ---------- Reduced motion ---------- */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -967,6 +1070,7 @@
       </ul>
     </nav>
     <a class="link-cta nav__cta" href="#plug">Try Bean</a>
+    <button type="button" class="nav__bag" id="bag-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Bag</span><span class="nav__count" id="bag-count" hidden>0</span></button>
   </div>
 </header>
 
@@ -1163,6 +1267,7 @@
       </fieldset>
       <p class="finish-status" id="finish-status">Showing Sage</p>
       <p class="price price--finishes">$21.99 in every color</p>
+      <button type="button" class="btn add-btn" id="add-btn">Add Sage Bean to bag · $21.99</button>
     </div>
   </section>
 </main>
@@ -1194,6 +1299,21 @@
     <p class="footer__legal">Personal design concept. Not affiliated with or endorsed by Sonos.</p>
   </div>
 </footer>
+
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+  <div class="drawer__head">
+    <h2 id="drawer-title">Your bag</h2>
+    <button type="button" class="drawer__close" id="drawer-close" aria-label="Close bag">×</button>
+  </div>
+  <div class="drawer__body" id="drawer-body"></div>
+  <div class="drawer__foot" id="drawer-foot">
+    <p class="sum"><span>Subtotal</span><span id="sum-sub">$0.00</span></p>
+    <p class="sum"><span>Shipping</span><span>Free</span></p>
+    <p class="sum sum--total"><span>Total</span><span id="sum-total">$0.00</span></p>
+    <button type="button" class="btn drawer__checkout" id="checkout-btn">Check out</button>
+    <p class="drawer__note">Prototype checkout. Nothing is charged or shipped.</p>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -1978,6 +2098,98 @@
   if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", syncSpin);
   syncSpin();
 
+  /* ---------- Bag + mock checkout ---------- */
+  var PRICE = 21.99;
+  var chosen = "sage";
+  var bag = {}; // finish -> quantity
+  var addBtn = document.getElementById("add-btn");
+  var bagBtn = document.getElementById("bag-btn");
+  var bagCount = document.getElementById("bag-count");
+  var drawer = document.getElementById("drawer");
+  var drawerBody = document.getElementById("drawer-body");
+  var drawerFoot = document.getElementById("drawer-foot");
+  var sumSub = document.getElementById("sum-sub");
+  var sumTotal = document.getElementById("sum-total");
+  var FINISH_NAMES = { black: "Black", white: "White", sage: "Sage" };
+
+  function money(n) { return "$" + n.toFixed(2); }
+  function totalQty() { return Object.keys(bag).reduce(function (n, k) { return n + bag[k]; }, 0); }
+
+  function renderBag() {
+    var qty = totalQty();
+    bagCount.hidden = qty === 0;
+    bagCount.textContent = qty;
+    bagBtn.setAttribute("aria-label", "Bag, " + qty + (qty === 1 ? " item" : " items"));
+    sumSub.textContent = sumTotal.textContent = money(qty * PRICE);
+    drawerFoot.hidden = qty === 0;
+    drawerBody.textContent = "";
+    if (!qty) {
+      var empty = document.createElement("p");
+      empty.className = "drawer__empty";
+      empty.textContent = "Your bag is empty.";
+      drawerBody.appendChild(empty);
+      return;
+    }
+    Object.keys(bag).forEach(function (finish) {
+      var n = bag[finish], name = FINISH_NAMES[finish];
+      var line = document.createElement("div");
+      line.className = "line";
+      line.innerHTML =
+        '<div class="line__thumb" data-finish="' + finish + '" aria-hidden="true">' +
+          '<div class="bean"><span class="bean__plug"></span><span class="bean__body"><span class="bean__grille"></span><span class="bean__led"></span></span></div>' +
+        '</div>' +
+        '<div class="line__info">' +
+          '<p class="line__name">Bean</p>' +
+          '<p class="line__color">' + name + '</p>' +
+          '<div class="line__row">' +
+            '<div class="qty">' +
+              '<button type="button" data-act="dec" aria-label="One fewer ' + name + ' Bean">−</button>' +
+              '<span aria-label="Quantity">' + n + '</span>' +
+              '<button type="button" data-act="inc" aria-label="One more ' + name + ' Bean">+</button>' +
+            '</div>' +
+            '<span class="line__price">' + money(n * PRICE) + '</span>' +
+          '</div>' +
+          '<button type="button" class="line__remove" data-act="remove">Remove</button>' +
+        '</div>';
+      line.querySelectorAll("[data-act]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var act = b.getAttribute("data-act");
+          if (act === "inc") bag[finish]++;
+          else if (act === "dec") bag[finish]--;
+          if (act === "remove" || bag[finish] <= 0) delete bag[finish];
+          renderBag();
+          var again = drawerBody.querySelector('[data-finish="' + finish + '"]');
+          var focusTo = again && again.parentNode.querySelector('[data-act="' + act + '"]');
+          (focusTo || document.getElementById("drawer-close")).focus();
+        });
+      });
+      drawerBody.appendChild(line);
+    });
+  }
+
+  function openBag() {
+    renderBag();
+    if (!drawer.open) drawer.showModal();
+  }
+  addBtn.addEventListener("click", function () {
+    bag[chosen] = (bag[chosen] || 0) + 1;
+    openBag();
+  });
+  bagBtn.addEventListener("click", openBag);
+  document.getElementById("drawer-close").addEventListener("click", function () { drawer.close(); });
+  drawer.addEventListener("click", function (e) { if (e.target === drawer) drawer.close(); }); // backdrop
+  drawer.addEventListener("close", function () { drawerFoot.hidden = totalQty() === 0; });
+
+  document.getElementById("checkout-btn").addEventListener("click", function () {
+    var qty = totalQty();
+    bag = {};
+    renderBag();
+    drawerBody.innerHTML =
+      '<div class="drawer__done" role="status"><h3>Thanks!</h3>' +
+      '<p>' + qty + (qty === 1 ? " Bean is" : " Beans are") + ' on the way. Not really: this is a prototype, so nothing was ordered.</p></div>';
+    document.getElementById("drawer-close").focus();
+  });
+
   /* Finishes */
   var finishStatus = document.getElementById("finish-status");
   var names = { black: "Black", white: "White", sage: "Sage" };
@@ -1986,6 +2198,8 @@
       if (!input.checked) return;
       document.documentElement.setAttribute("data-finish", input.value);
       finishStatus.textContent = "Showing " + names[input.value];
+      chosen = input.value;
+      addBtn.textContent = "Add " + names[chosen] + " Bean to bag · " + money(PRICE);
     });
   });
 })();
